@@ -635,7 +635,7 @@
     "description": "A self-designing, durable, self-improving agent orchestration substrate. Describe the goal; an agent designs the graph, a fleet of sealed full-agent nodes runs it, and a learning loop makes it better every run.",
     "year": 2026,
     "firstCapturedAt": "2026-11-02T01:18:02.981Z",
-    "changedAt": "2026-11-21T02:42:47.156Z",
+    "changedAt": "2026-12-10T07:02:28.914Z",
     "moments": [
       {
         "id": "home",
