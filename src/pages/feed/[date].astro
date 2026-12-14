@@ -36,9 +36,11 @@ const date = new Date(entry.data.date);
 const contents = contentsOf(headings);
 const dayOf = (s: string) => fmtDay(new Date(`${s}T00:00:00Z`));
 const tags = entry.data.tags.filter((t) => t !== 'briefing');
+// The day's first picture, if it has any, is its preview when the page is shared.
+const cover = entry.data.body.match(/!\[[^\]]*\]\(img\/(\d{4}-\d{2}-\d{2}\/[a-z0-9][a-z0-9-]*\.webp)/);
 ---
 
-<JournalLayout title={`Feed, ${dayOf(slug!)}, Shiran Wang`} description="Daily briefing" area="feed" reading>
+<JournalLayout title={`Feed, ${dayOf(slug!)}, Shiran Wang`} description="Daily briefing" area="feed" reading image={cover ? `/feed/img/${cover[1]}` : undefined}>
   <article>
     <header class="j-head phi">
       <div class="cell a">

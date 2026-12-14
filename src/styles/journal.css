@@ -234,6 +234,9 @@ html:has(main.journal[data-area='feed']) .bar-link[href='/feed'] { text-decorati
 .prose > p:has(> img) img { display: inline-block; vertical-align: top; }
 .prose figure { margin-inline: 0; }
 .prose figcaption { margin-top: 10px; color: var(--ink-2); font: 400 11px/1.5 var(--mono); text-transform: uppercase; }
+/* A briefing's pictures (src/utils/rehype-feed-images.mjs) fill the column; width and height on the
+   tag hold their space while they load. */
+.prose figure.pic img { display: block; width: 100%; }
 
 /* Code: Space Mono on the paper between two hairlines, in black and greys. Blocks come from Astro's
    Shiki (pre.astro-code, github-dark) and inline code from rehype-pretty-code (github-light); both
