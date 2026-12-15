@@ -234,9 +234,18 @@ html:has(main.journal[data-area='feed']) .bar-link[href='/feed'] { text-decorati
 .prose > p:has(> img) img { display: inline-block; vertical-align: top; }
 .prose figure { margin-inline: 0; }
 .prose figcaption { margin-top: 10px; color: var(--ink-2); font: 400 11px/1.5 var(--mono); text-transform: uppercase; }
-/* A briefing's pictures (src/utils/rehype-feed-images.mjs) fill the column; width and height on the
-   tag hold their space while they load. */
-.prose figure.pic img { display: block; width: 100%; }
+/* A briefing's pictures (src/utils/rehype-feed-images.mjs) sit in the text column, centred, at most
+   520 px wide and 320 px tall, whichever comes first, so a wide photo and a square one look about the
+   same size. --ratio (width / height, written by the plugin) turns the height limit into a width, and
+   width and height on the tag hold the space while the picture loads. Never cropped or stretched. */
+.prose > figure.pic { max-width: var(--measure); margin-block: 1.6em 2em; }
+.prose img.pic {
+  display: block;
+  width: min(100%, 520px, calc(320px * var(--ratio, 1.6)));
+  height: auto;
+  margin-inline: auto;
+}
+.prose figure.pic figcaption { margin-top: 8px; text-align: center; }
 
 /* Code: Space Mono on the paper between two hairlines, in black and greys. Blocks come from Astro's
    Shiki (pre.astro-code, github-dark) and inline code from rehype-pretty-code (github-light); both

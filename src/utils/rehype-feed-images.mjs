@@ -6,6 +6,8 @@
 //
 // Here that becomes a figure: the picture from /feed/img/… (src/pages/feed/img/[date]/[file].ts),
 // with its size from the name so the page doesn't jump as it loads, and the title as the caption.
+// The picture also carries its shape as --ratio (width / height); journal.css uses it to keep every
+// picture small and centred in the text column whatever its shape (`.prose img.pic`).
 // The first picture is near the top, so it loads at once; the rest wait until they are scrolled to.
 // Other pictures, such as a blog post's, are left as they are.
 
@@ -26,6 +28,8 @@ export function rehypeFeedImages() {
         alt: img.properties.alt ?? '',
         width: Number(width),
         height: Number(height),
+        className: ['pic'],
+        style: `--ratio: ${(Number(width) / Number(height)).toFixed(4)}`,
         loading: first ? 'eager' : 'lazy',
         decoding: 'async',
         ...(first ? { fetchpriority: 'high' } : {}),
