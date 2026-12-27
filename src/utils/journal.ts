@@ -67,19 +67,76 @@ export function excerpt(markdown = '', max = 170) {
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,.;:，。；：、\s]+$/, '')}…`;
 }
 
+const BULLET = /^\s*[-*]\s+/;
+const BOLD = /\*\*(.+?)\*\*/;
+
+/** What stands under a briefing's "## 重点" heading. */
+function highlightSection(markdown: string) {
+  return markdown.match(/##\s*重点\s*\n([\s\S]*?)(?=\n---|\n##\s|$)/)?.[1] ?? '';
+}
+
+/** The lead of a highlight: its bold words, or all of it where there are none. */
+function lead(line: string) {
+  const bold = line.match(BOLD);
+  return plain(bold ? bold[1] : line.replace(BULLET, '')).replace(/[。.]$/, '');
+}
+
 /** The bold lead of each bullet under a briefing's "## 重点" heading. */
 export function highlights(markdown = '', count = 5) {
-  const section = markdown.match(/##\s*重点\s*\n([\s\S]*?)(?=\n---|\n##\s|$)/);
-  if (!section) return [];
-  return section[1]
+  return highlightSection(markdown)
     .split('\n')
-    .filter((l) => /^\s*[-*]\s+/.test(l))
+    .filter((l) => BULLET.test(l))
     .slice(0, count)
-    .map((l) => {
-      const bold = l.match(/\*\*(.+?)\*\*/);
-      return plain(bold ? bold[1] : l.replace(/^\s*[-*]\s+/, '')).replace(/[。.]$/, '');
-    })
+    .map(lead)
     .filter(Boolean);
+}
+
+export interface Story {
+  title: string;
+  /** What follows the lead, as plain text: whole sentences, without the sources in brackets. */
+  text: string;
+  /** The first source it links. */
+  link?: string;
+  /** `2026-12-27/name-1a2b3c4d-960x540.webp`, as /feed/img/ has it. */
+  picture?: string;
+}
+
+const PICTURE = /^!\[[^\]]*\]\(img\/(\d{4}-\d{2}-\d{2}\/[a-z0-9][a-z0-9-]*\.webp)/;
+// An address may have brackets in it, one level deep.
+const LINK = /\[[^\]]*\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)[^)]*\)/;
+const SOURCE = new RegExp(`[（(]\\s*(?:来源[:：]?\\s*)?${LINK.source}\\s*[)）]`, 'g');
+
+/** The first whole sentences of a text, about `max` characters of them. */
+function sentences(text: string, max: number) {
+  let out = '';
+  for (const one of text.match(/[\s\S]+?(?:[。！？](?![」』”’）)])|[.!?](?=\s)|$)/g) ?? []) {
+    if (out && out.length + one.length > max) break;
+    out += one;
+  }
+  return out.trim();
+}
+
+/**
+ * A briefing's highlights, each with its words, its source and its picture, for /feed.json. The
+ * daily routine puts the first picture, which shows the first highlight, before the heading, and
+ * every other one after the highlight it shows.
+ */
+export function stories(markdown = ''): Story[] {
+  const out: Story[] = [];
+  for (const line of highlightSection(markdown).split('\n')) {
+    if (BULLET.test(line)) {
+      const title = lead(line);
+      const rest = BOLD.test(line) ? line.slice(line.search(BOLD)).replace(BOLD, '') : '';
+      if (title) out.push({ title, text: sentences(plain(rest.replace(SOURCE, '')), 200), link: line.match(LINK)?.[1] });
+      continue;
+    }
+    const last = out[out.length - 1];
+    if (last) last.picture ??= line.trim().match(PICTURE)?.[1];
+  }
+  const before = markdown.slice(0, Math.max(0, markdown.search(/##\s*重点/)));
+  const first = before.split('\n').map((l) => l.trim().match(PICTURE)?.[1]).find(Boolean);
+  if (out[0] && first) out[0].picture = first;
+  return out;
 }
 
 export interface Heading {
